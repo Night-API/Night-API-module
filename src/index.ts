@@ -1,6 +1,7 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
-  Animal, Captcha, GameServer, Image, IpInfo, Joke, JokeType, NSFWType, PickupLine, QRCodeOptions, QRCodeRead, SerializedBuffer, SFWType,
+  Animal, Captcha, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
+  SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
 
 export * from './types';
@@ -16,19 +17,19 @@ export class Jokes {
   constructor(private c: Client) {}
 
   /** Blague aléatoire. `disallow` exclut des catégories. */
-  random(options?: { disallow?: JokeType | JokeType[] }) {
+  random(options?: { disallow?: JokeType | JokeType[]; /** fr (défaut), en, de, es, pt... */ lang?: string }) {
     const disallow = options?.disallow === undefined ? undefined : ([] as JokeType[]).concat(options.disallow);
     if (disallow?.some((d) => !JOKE_TYPES.includes(d))) throw new TypeError(`"disallow" must be one of: ${JOKE_TYPES.join(', ')}`);
-    return this.c.get<Joke>('/jokes/random', { disallow });
+    return this.c.get<Joke>('/jokes/random', { disallow, lang: options?.lang });
   }
 
   byID(id: number | string) {
     return this.c.get<Joke>(`/jokes/id/${assertId(id)}`);
   }
 
-  byCategory(category: JokeType) {
+  byCategory(category: JokeType, options?: { lang?: string }) {
     if (!JOKE_TYPES.includes(category?.toLowerCase() as JokeType)) throw new TypeError('Invalid "category" type provided');
-    return this.c.get<Joke>(`/jokes/type/${category.toLowerCase()}`);
+    return this.c.get<Joke>(`/jokes/type/${category.toLowerCase()}`, { lang: options?.lang });
   }
 
   /** Alias de byCategory (nom utilisé dans l'ancien README) */
@@ -191,10 +192,54 @@ export class Fun {
     return this.c.get<PickupLine>('/fun/disquette', { lang: options.lang, spicy: options.spicy });
   }
 
+  private text<T>(category: string, o: TextOptions = {}) {
+    return this.c.get<T>(`/fun/${category}`, { lang: o.lang, nsfw: o.nsfw, type: o.type });
+  }
+  /** Action ou vérité : une vérité (type : pg, pg13, r) */
+  truth = (o?: TextOptions) => this.text<Prompt>('truth', o);
+  /** Action ou vérité : une action */
+  dare = (o?: TextOptions) => this.text<Prompt>('dare', o);
+  /** « Tu préfères… » */
+  wouldYouRather = (o?: TextOptions) => this.text<Prompt>('wyr', o);
+  /** « Je n'ai jamais… » */
+  neverHaveIEver = (o?: TextOptions) => this.text<Prompt>('nhie', o);
+  paranoia = (o?: TextOptions) => this.text<Prompt>('paranoia', o);
+  /** Question de quiz (QCM ou vrai/faux) */
+  quiz = (o?: TextOptions) => this.text<Quiz>('quiz', o);
+  /** Anecdote « le saviez-vous ? » */
+  fact = (o?: TextOptions) => this.text<Fact>('fact', o);
+  quote = (o?: TextOptions) => this.text<Quote>('quote', o);
+  riddle = (o?: TextOptions) => this.text<Riddle>('riddle', o);
+  /** Mot aléatoire (pendu, motus...) : type short, medium ou long */
+  word = (o?: TextOptions) => this.text<Word>('word', o);
+  /** Catégories disponibles, langues et nombre d'éléments */
+  categories = () => this.c.get<TextCategoryInfo[]>('/fun/categories');
+
   /** Meilleur coup au morpion (minimax) */
   tictactoe(board: ('X' | 'O' | '')[], player: 'X' | 'O' = 'O') {
     if (!Array.isArray(board) || board.length !== 9) throw new TypeError('"board" must be an array of 9 cells');
     return this.c.post<{ move: number | null; board?: string[]; winner: string | null }>('/fun/tictactoe', { board, player });
+  }
+}
+
+/* ---------------------------------- Data ---------------------------------- */
+export class Data {
+  constructor(private c: Client) {}
+  /** Tous les pays (nom traduit, capitale, drapeau, population...) */
+  countries = (lang = 'fr') => this.c.get<Country[]>('/data/countries', { lang });
+  /** Un pays par code ISO (FR ou FRA) */
+  country = (code: string, lang = 'fr') => this.c.get<Country>(`/data/countries/${encodeURIComponent(code)}`, { lang });
+}
+
+/* --------------------------- Toutes les images ---------------------------- */
+export class Images {
+  constructor(private c: Client) {}
+  /** Catalogue : catégories (animals, dogs, wallpapers, space, art, memes...) et types */
+  catalog = () => this.c.get<ImageCatalog[]>('/images');
+  /** Image aléatoire d'une catégorie, d'un type, ou précise avec `id` */
+  get(category: string, type?: string, id?: number) {
+    const n = assertId(id);
+    return this.c.get<Image>(`/images/${encodeURIComponent(category)}${type ? `/${encodeURIComponent(type)}` : ''}${type && n !== undefined ? `/${n}` : ''}`);
   }
 }
 
@@ -209,6 +254,9 @@ export class NightAPI {
   readonly qrcode: QRcode;
   readonly utils: Utils;
   readonly fun: Fun;
+  readonly data: Data;
+  /** Toutes les catégories d'images, y compris les nouvelles (wallpapers, space, art, dogs...) */
+  readonly images: Images;
   /** Client HTTP bas niveau, pour appeler une route pas encore couverte par le module */
   readonly client: Client;
 
@@ -227,6 +275,8 @@ export class NightAPI {
     this.qrcode = new QRcode(this.client);
     this.utils = new Utils(this.client);
     this.fun = new Fun(this.client);
+    this.data = new Data(this.client);
+    this.images = new Images(this.client);
   }
 
   /**

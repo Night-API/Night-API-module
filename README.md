@@ -67,6 +67,23 @@ await api.games.minecraft('mc.hypixel.net');
 await api.fun.disquette({ lang: 'fr' });
 await api.fun.tictactoe(['X', 'X', '', '', 'O', '', '', '', '']);
 
+// Nouveau en 2.1
+await api.jokes.random({ lang: 'en' });            // blagues dans d'autres langues
+await api.fun.truth({ lang: 'fr', type: 'pg13' });  // action ou vérité
+await api.fun.dare();
+await api.fun.wouldYouRather();                    // « tu préfères… »
+await api.fun.neverHaveIEver();
+await api.fun.quiz();                               // { question, answer, choices, difficulty }
+await api.fun.fact();                               // le saviez-vous ?
+await api.fun.quote();
+await api.fun.riddle();
+await api.fun.word({ type: 'medium' });             // pendu, motus…
+await api.fun.categories();                         // ce qui est disponible, par langue
+await api.data.countries('fr');                     // tous les pays
+await api.data.country('FR');
+await api.images.catalog();                         // toutes les catégories d'images
+await api.images.get('wallpapers', 'nature');       // nouvelles catégories : dogs, wallpapers, space, art, memes, reactions
+
 await api.verify(); // true si la clé est valide
 ```
 

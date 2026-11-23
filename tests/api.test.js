@@ -53,3 +53,12 @@ test('throwOnError', opts, async () => {
   const strict = new NightAPI(key, { baseUrl: process.env.NIGHT_API_URL, throwOnError: true });
   await assert.rejects(() => strict.jokes.byID(999999), NightAPIError);
 });
+
+test('contenus v2 (textes, catalogue d’images, pays)', opts, async () => {
+  const cats = await api.fun.categories();
+  assert.strictEqual(cats.status, 200);
+  assert.ok(Array.isArray(cats.content));
+  const catalog = await api.images.catalog();
+  assert.ok(catalog.content.some((c) => c.category === 'animals'));
+  assert.throws(() => new NightAPI('x').images.get('animals', 'cat', -1), TypeError);
+});

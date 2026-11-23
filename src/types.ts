@@ -3,8 +3,8 @@ export type Animal = 'dog' | 'cat' | 'fox' | 'wolf' | 'giraffe' | 'kangaroo' | '
 export type SFWType = 'coffee' | 'food' | 'holo' | 'kanna';
 export type NSFWType = 'anal' | 'ass' | 'boobs' | 'gonewild' | 'hanal' | 'hass' | 'hboobs' | 'hentai' | 'hkitsune' | 'hmidriff' | 'hneko' | 'hthigh' | 'neko' | 'paizuri' | 'pgif' | 'pussy' | 'tentacle' | 'thigh' | 'yaoi';
 
-export interface Joke { id: number; type: JokeType; blague: string; reponse: string }
-export interface Image { id: number; type: string; url: string }
+export interface Joke { id: number; type: JokeType; blague: string; reponse: string; /** présent hors français */ lang?: string }
+export interface Image { id: number; type: string; url: string; author?: string; license?: string; source?: string }
 export interface SerializedBuffer { type: 'Buffer'; data: number[] }
 export interface Captcha { code: string; codeSize: number; image: SerializedBuffer }
 export interface QRCodeRead { type: 'link' | 'text' | 'wifi' | 'tel' | 'sms' | 'email' | 'geo' | 'vcard' | 'vcalendar' | 'vevent'; target: string; data?: Record<string, unknown> }
@@ -36,3 +36,27 @@ export interface QRCodeOptions {
   logoImage?: string;
   logoCornerRadius?: number;
 }
+
+/* ---------------------------- Contenus texte (v2) ---------------------------- */
+export type TextCategory = 'truth' | 'dare' | 'wyr' | 'nhie' | 'paranoia' | 'quiz' | 'fact' | 'quote' | 'riddle' | 'word' | 'country';
+export interface TextOptions {
+  /** Langue souhaitée (fr par défaut) ; l'anglais est servi si la langue n'existe pas */
+  lang?: string;
+  /** Inclure le contenu pour adultes (compte avec NSFW activé) */
+  nsfw?: boolean;
+  /** Sous-type : pg, pg13, r (action/vérité), catégorie de quiz, short/medium/long (mots)... */
+  type?: string;
+}
+interface TextBase { id: number; category: TextCategory; type: string | null; lang: string; nsfw: boolean }
+export type Prompt = TextBase & { text: string; rating?: 'pg' | 'pg13' | 'r' };
+export type Quiz = TextBase & { question: string; answer: string; choices: string[]; difficulty: 'easy' | 'medium' | 'hard'; format: 'multiple' | 'true_false' };
+export type Fact = TextBase & { text: string; source?: string };
+export type Quote = TextBase & { text: string; author: string };
+export type Riddle = TextBase & { question: string; answer: string };
+export type Word = TextBase & { word: string; length: number; definition?: string };
+export interface Country {
+  id: number; lang: string; name: string; official: string; code: string; code3: string; capital: string | null; region: string; subregion: string | null;
+  population: number; area: number; latlng: number[]; flag: string; flagPng: string; languages: string[]; currencies: { code: string; name: string; symbol?: string }[];
+}
+export interface TextCategoryInfo { category: TextCategory; label: { fr: string; en: string }; count: number; langs: { lang: string; count: number }[]; types: string[] }
+export interface ImageCatalog { category: string; types: { type: string; count: number }[] }
