@@ -56,7 +56,7 @@ export type Riddle = TextBase & { question: string; answer: string };
 export type Word = TextBase & { word: string; length: number; definition?: string };
 export interface Country {
   id: number; lang: string; name: string; official: string; code: string; code3: string; capital: string | null; region: string; subregion: string | null;
-  population: number; area: number; latlng: number[]; flag: string; flagPng: string; languages: string[]; currencies: { code: string; name: string; symbol?: string }[];
+  area: number; latlng: number[]; flag: string; flagPng: string; emoji: string | null; languages: string[]; currencies: { code: string; name: string; symbol?: string }[];
 }
 export interface TextCategoryInfo { category: TextCategory; label: { fr: string; en: string }; count: number; langs: { lang: string; count: number }[]; types: string[] }
 export interface ImageCatalog { category: string; types: { type: string; count: number }[] }
