@@ -81,3 +81,4 @@ export interface BannerOptions { theme?: string; pattern?: string; accent?: stri
 export type DataFormat = 'json' | 'yaml' | 'csv';
 export type HashAlgorithm = 'md5' | 'sha1' | 'sha256' | 'sha384' | 'sha512';
 export interface GameHistory { name: string | null; trackedSince: string | null; hours: number; samples: number; uptimePercent: number | null; averagePlayers: number | null; peakPlayers: number | null; points: { at: string; online: number; players: number }[] }
+export type SocialPlatform = 'youtube' | 'tiktok' | 'twitch';

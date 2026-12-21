@@ -1,7 +1,7 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
   Animal, Captcha, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
-  BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, MemeOptions, QuoteCardOptions, RankOptions, WelcomeOptions,
+  BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, MemeOptions, QuoteCardOptions, RankOptions, SocialPlatform, WelcomeOptions,
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
 
@@ -288,13 +288,23 @@ export class Tools {
 /* ------------------------------ Notifications ----------------------------- */
 export class Notifications {
   constructor(private c: Client) {}
-  /** Dernières vidéos d'une chaîne YouTube */
-  youtube = (channel: string) => this.c.get(`/social/youtube/${encodeURIComponent(channel)}`);
+  /** Dernières vidéos YouTube ou TikTok, ou live Twitch en cours */
+  latest = (platform: SocialPlatform, channel: string) => this.c.get(`/social/${platform}/${encodeURIComponent(channel)}`);
   list = () => this.c.get('/notifications');
-  /** Prévient un webhook (Discord ou autre) à chaque nouvelle vidéo */
-  create = (options: { channel: string; webhookUrl: string; message?: string }) => this.c.post('/notifications', { platform: 'youtube', ...options });
+  /** Prévient un webhook (Discord ou autre) à chaque nouvelle vidéo YouTube ou TikTok, ou live Twitch */
+  create = (options: { platform?: SocialPlatform; channel: string; webhookUrl: string; message?: string }) => this.c.post('/notifications', { platform: 'youtube', ...options });
   test = (id: number) => this.c.post(`/notifications/${assertId(id)}/test`, {});
   delete = (id: number) => this.c.delete(`/notifications/${assertId(id)}`);
+}
+
+/* ----------------------------------- IA ----------------------------------- */
+/** IA hébergée par Night-API : comptez plusieurs secondes par réponse (délai par défaut du client : 15 s, voir `timeout`) */
+export class AI {
+  constructor(private c: Client) {}
+  chat = (message: string, options: { persona?: string; history?: { role: 'user' | 'assistant'; content: string }[] } = {}) => this.c.post<{ reply: string }>('/ai/chat', { message, ...options });
+  moderate = (text: string) => this.c.post<{ flagged: boolean; category: string }>('/ai/moderate', { text });
+  translate = (text: string, to: string) => this.c.post<{ to: string; text: string }>('/ai/translate', { text, to });
+  summarize = (text: string, options: { sentences?: number; lang?: string } = {}) => this.c.post<{ summary: string }>('/ai/summarize', { text, ...options });
 }
 
 /* ------------------------------- Point d'entrée --------------------------- */
@@ -315,6 +325,7 @@ export class NightAPI {
   readonly generate: Generate;
   readonly tools: Tools;
   readonly notifications: Notifications;
+  readonly ai: AI;
   /** Client HTTP bas niveau, pour appeler une route pas encore couverte par le module */
   readonly client: Client;
 
@@ -338,6 +349,7 @@ export class NightAPI {
     this.generate = new Generate(this.client);
     this.tools = new Tools(this.client);
     this.notifications = new Notifications(this.client);
+    this.ai = new AI(this.client);
   }
 
   /**
