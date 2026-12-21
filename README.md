@@ -1,4 +1,4 @@
-[![Discord](https://img.shields.io/discord/832296913695932428?color=informational&logo=discord&logoColor=white)](https://discord.gg/jH6wB3B6s8)
+[![Discord](https://img.shields.io/discord/832296913695932428?color=informational&logo=discord&logoColor=white)](https://discord.gg/dcscS5gvFw)
 [![NPM](https://img.shields.io/npm/v/night-api?color=crimson&logo=npm)](https://www.npmjs.com/package/night-api)
 [![Download](https://img.shields.io/npm/dt/night-api)](https://www.npmjs.com/package/night-api)
 
