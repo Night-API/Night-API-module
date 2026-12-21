@@ -62,3 +62,16 @@ test('contenus v2 (textes, catalogue d’images, pays)', opts, async () => {
   assert.ok(catalog.content.some((c) => c.category === 'animals'));
   assert.throws(() => new NightAPI('x').images.get('animals', 'cat', -1), TypeError);
 });
+
+test('générateurs, jeux et outils', opts, async () => {
+  const isPng = (b) => assert.strictEqual(b.subarray(1, 4).toString(), 'PNG');
+  const card = await api.generate.welcome({ username: 'Lacostar', theme: 'aurora' });
+  isPng(card);
+  const small = await api.generate.convert(card, { format: 'webp', width: 64 });
+  assert.strictEqual(small.subarray(8, 12).toString(), 'WEBP');
+  await assert.rejects(api.generate.welcome({ username: 'a', theme: 'nope' }), NightAPIError);
+  assert.ok((await api.games.types()).content.length > 300);
+  assert.strictEqual((await api.tools.color('#7c3aed')).status, 200);
+  assert.strictEqual((await api.tools.uuid(3)).status, 200);
+  assert.strictEqual((await api.notifications.list()).status, 200);
+});

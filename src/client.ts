@@ -27,6 +27,9 @@ export class NightAPIError extends Error {
 
 type Query = Record<string, string | number | boolean | (string | number)[] | undefined>;
 
+type Method = 'GET' | 'POST' | 'DELETE';
+type RequestOptions = { query?: Query; body?: unknown };
+
 export class Client {
   readonly baseUrl: string;
   private readonly timeout: number;
@@ -50,7 +53,23 @@ export class Client {
     return u.toString();
   }
 
-  async request<T = unknown>(method: 'GET' | 'POST', path: string, opts: { query?: Query; body?: unknown } = {}, attempt = 0): Promise<NightResponse<T>> {
+  async request<T = unknown>(method: Method, path: string, opts: RequestOptions = {}): Promise<NightResponse<T>> {
+    const res = await this.send(method, path, opts);
+    const data = (await res.json().catch(() => ({ status: res.status, content: res.statusText }))) as NightResponse<T>;
+    if (!res.ok) throw new NightAPIError(data.status ?? res.status, data.content); // comportement v1 : rejet si HTTP >= 400
+    if (this.throwOnError && data.status >= 400) throw new NightAPIError(data.status, data.content);
+    return data;
+  }
+
+  /** Route qui renvoie une image : résout avec un Buffer, rejette toute erreur avec une NightAPIError */
+  async binary(method: Method, path: string, opts: RequestOptions = {}): Promise<Buffer> {
+    const res = await this.send(method, path, opts);
+    if (res.ok && res.headers.get('content-type')?.startsWith('image/')) return Buffer.from(await res.arrayBuffer());
+    const data = (await res.json().catch(() => ({ status: res.status, content: res.statusText }))) as NightResponse;
+    throw new NightAPIError(data.status ?? res.status, data.content);
+  }
+
+  private async send(method: Method, path: string, opts: RequestOptions, attempt = 0): Promise<Response> {
     const res = await fetch(this.url(path, opts.query), {
       method,
       headers: {
@@ -67,18 +86,19 @@ export class Client {
       const wait = Number(res.headers.get('retry-after') ?? 1);
       if (wait <= 5) {
         await new Promise((r) => setTimeout(r, wait * 1000));
-        return this.request<T>(method, path, opts, attempt + 1);
+        return this.send(method, path, opts, attempt + 1);
       }
     }
 
-    const data = (await res.json().catch(() => ({ status: res.status, content: res.statusText }))) as NightResponse<T>;
-    if (!res.ok) throw new NightAPIError(data.status ?? res.status, data.content); // comportement v1 : rejet si HTTP >= 400
-    if (this.throwOnError && data.status >= 400) throw new NightAPIError(data.status, data.content);
-    return data;
+    return res;
   }
 
   get<T = unknown>(path: string, query?: Query) {
     return this.request<T>('GET', path, { query });
+  }
+
+  delete<T = unknown>(path: string) {
+    return this.request<T>('DELETE', path);
   }
 
   post<T = unknown>(path: string, body?: unknown) {

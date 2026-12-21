@@ -60,3 +60,24 @@ export interface Country {
 }
 export interface TextCategoryInfo { category: TextCategory; label: { fr: string; en: string }; count: number; langs: { lang: string; count: number }[]; types: string[] }
 export interface ImageCatalog { category: string; types: { type: string; count: number }[] }
+
+/* ------------------------- Générateurs, outils, notifications ------------------------- */
+/** Image : Buffer, base64 ou URL https */
+export type ImageInput = Buffer | string;
+export interface LookOptions {
+  /** Thème (voir generate.styles()) : night, aurora, christmas... */
+  theme?: string;
+  pattern?: string;
+  /** Couleur d'accent, ex. #7c3aed */
+  accent?: string;
+  background?: ImageInput;
+}
+export interface WelcomeOptions extends LookOptions { username: string; title?: string; subtitle?: string; avatar?: ImageInput; layout?: string }
+export interface RankOptions extends LookOptions { username: string; level: number; xp: number; xpMax: number; rank?: number; avatar?: ImageInput; labelLevel?: string; labelRank?: string }
+export interface QuoteCardOptions extends LookOptions { text: string; author?: string; avatar?: ImageInput }
+export interface MemeOptions { image: ImageInput; top?: string; bottom?: string }
+export interface ConvertImageOptions { format?: 'png' | 'jpg' | 'jpeg' | 'webp' | 'avif' | 'gif'; width?: number; height?: number; fit?: 'cover' | 'contain' | 'inside' | 'fill'; quality?: number; rotate?: 0 | 90 | 180 | 270 }
+export interface BannerOptions { theme?: string; pattern?: string; accent?: string; lang?: 'fr' | 'en' }
+export type DataFormat = 'json' | 'yaml' | 'csv';
+export type HashAlgorithm = 'md5' | 'sha1' | 'sha256' | 'sha384' | 'sha512';
+export interface GameHistory { name: string | null; trackedSince: string | null; hours: number; samples: number; uptimePercent: number | null; averagePlayers: number | null; peakPlayers: number | null; points: { at: string; online: number; players: number }[] }

@@ -1,6 +1,7 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
   Animal, Captcha, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
+  BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, MemeOptions, QuoteCardOptions, RankOptions, WelcomeOptions,
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
 
@@ -181,6 +182,14 @@ export class Games {
   minecraft = (ip: string) => this.server('minecraft', ip);
   garrysmod = (ip: string) => this.server('garrysmod', ip);
   fivem = (ip: string) => this.server('fivem', ip);
+  /** N'importe quel jeu de `types()` : rust, valheim, counterstrike2... */
+  get = (type: string, ip: string) => this.server(encodeURIComponent(type), ip);
+  /** Jeux pris en charge */
+  types = () => this.c.get<unknown[]>('/game/types');
+  /** Joueurs et disponibilité (24 h en Free, jusqu'à 720 h avec un plan payant) */
+  history = (type: string, ip: string, hours = 24) => this.c.get<GameHistory>(`/game/${encodeURIComponent(type)}/${encodeURIComponent(ip)}/history`, { hours });
+  /** Bannière PNG du serveur */
+  banner = (type: string, ip: string, options: BannerOptions = {}) => this.c.binary('GET', `/game/${encodeURIComponent(type)}/${encodeURIComponent(ip)}/banner`, { query: { ...options } });
 }
 
 /* ---------------------------------- Fun ----------------------------------- */
@@ -243,6 +252,51 @@ export class Images {
   }
 }
 
+/* --------------------------- Création d'images ---------------------------- */
+/** Convertit les Buffer d'un objet d'options en base64 */
+function images<T extends object>(options: T) {
+  return Object.fromEntries(Object.entries(options).map(([k, v]) => [k, Buffer.isBuffer(v) ? toImageInput(v) : v]));
+}
+
+/** Toutes les méthodes (sauf styles) renvoient directement l'image, dans un Buffer */
+export class Generate {
+  constructor(private c: Client) {}
+  /** Thèmes, motifs, dispositions et effets disponibles */
+  styles = () => this.c.get<Record<string, unknown>>('/generate/styles');
+  private draw = (name: string, options: object) => this.c.binary('POST', `/generate/${name}`, { body: images(options) });
+  welcome = (options: WelcomeOptions) => this.draw('welcome', options);
+  rank = (options: RankOptions) => this.draw('rank', options);
+  quote = (options: QuoteCardOptions) => this.draw('quote', options);
+  meme = (options: MemeOptions) => this.draw('meme', options);
+  avatar = (image: ImageInput, effect: string, size = 512) => this.draw('avatar', { image, effect, size });
+  /** Conversion, redimensionnement et rotation d'une image */
+  convert = (image: ImageInput, options: ConvertImageOptions = {}) => this.c.binary('POST', '/images/convert', { body: images({ image, ...options }) });
+}
+
+/* --------------------------------- Outils --------------------------------- */
+export class Tools {
+  constructor(private c: Client) {}
+  uuid = (count = 1) => this.c.get('/tools/uuid', { count });
+  password = (options: { length?: number; count?: number; symbols?: boolean; digits?: boolean; uppercase?: boolean } = {}) => this.c.get('/tools/password', options);
+  hash = (text: string, algorithm: HashAlgorithm = 'sha256') => this.c.post('/tools/hash', { text, algorithm });
+  base64 = (text: string, action: 'encode' | 'decode' = 'encode') => this.c.post('/tools/base64', { text, action });
+  color = (color: string) => this.c.get(`/tools/color/${encodeURIComponent(color.replace(/^#/, ''))}`);
+  /** JSON, YAML et CSV, dans tous les sens */
+  convert = (data: string, from: DataFormat, to: DataFormat, separator: ',' | ';' | '\t' = ',') => this.c.post('/tools/convert', { data, from, to, separator });
+}
+
+/* ------------------------------ Notifications ----------------------------- */
+export class Notifications {
+  constructor(private c: Client) {}
+  /** Dernières vidéos d'une chaîne YouTube */
+  youtube = (channel: string) => this.c.get(`/social/youtube/${encodeURIComponent(channel)}`);
+  list = () => this.c.get('/notifications');
+  /** Prévient un webhook (Discord ou autre) à chaque nouvelle vidéo */
+  create = (options: { channel: string; webhookUrl: string; message?: string }) => this.c.post('/notifications', { platform: 'youtube', ...options });
+  test = (id: number) => this.c.post(`/notifications/${assertId(id)}/test`, {});
+  delete = (id: number) => this.c.delete(`/notifications/${assertId(id)}`);
+}
+
 /* ------------------------------- Point d'entrée --------------------------- */
 export class NightAPI {
   readonly jokes: Jokes;
@@ -257,6 +311,10 @@ export class NightAPI {
   readonly data: Data;
   /** Toutes les catégories d'images, y compris les nouvelles (wallpapers, space, art, dogs...) */
   readonly images: Images;
+  /** Cartes de bienvenue, de niveau, citations, memes, avatars, conversion d'images */
+  readonly generate: Generate;
+  readonly tools: Tools;
+  readonly notifications: Notifications;
   /** Client HTTP bas niveau, pour appeler une route pas encore couverte par le module */
   readonly client: Client;
 
@@ -277,6 +335,9 @@ export class NightAPI {
     this.fun = new Fun(this.client);
     this.data = new Data(this.client);
     this.images = new Images(this.client);
+    this.generate = new Generate(this.client);
+    this.tools = new Tools(this.client);
+    this.notifications = new Notifications(this.client);
   }
 
   /**

@@ -89,6 +89,20 @@ await api.verify(); // true si la clé est valide
 
 Toutes les méthodes renvoient `{ status, content }`, comme l'API.
 
+### Images pour bots, serveurs de jeu, notifications (2.2)
+
+```js
+const { writeFileSync } = require('node:fs');
+
+// Les générateurs renvoient directement un Buffer
+writeFileSync('welcome.png', await api.generate.welcome({ username: 'Max', title: 'Bienvenue', theme: 'christmas' }));
+writeFileSync('server.png', await api.games.banner('minecraft', 'mc.hypixel.net', { theme: 'aurora' }));
+
+await api.games.history('minecraft', 'mc.hypixel.net');
+await api.tools.convert('[{"a":1}]', 'json', 'csv');
+await api.notifications.create({ channel: 'UC_x5XG1OV2P6uZZ5FSM9Ttw', webhookUrl: 'https://discord.com/api/webhooks/...' });
+```
+
 ## Migration depuis la v1
 
 - Aucune méthode n'a été supprimée ; `jokes.byType` existe en alias de `byCategory`.

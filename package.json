@@ -1,6 +1,6 @@
 {
   "name": "night-api",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Module officiel Night-API : blagues, images, QR codes, captchas, infos IP, serveurs de jeux… (https://night-api.com)",
   "main": "lib/index.js",
   "directories": {
