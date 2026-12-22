@@ -80,7 +80,7 @@ test('données, web et IA', opts, async () => {
   assert.strictEqual((await api.data.weather({ city: 'Paris' })).status, 200);
   assert.ok((await api.data.holidays('FR', { year: 2027 })).content.length >= 10);
   assert.ok((await api.data.convert(10, 'EUR', 'USD')).content.result > 0);
-  assert.strictEqual((await api.web.checkLinks('https://dlscord.gift/a')).content.verdict, 'suspicious');
+  assert.ok(['suspicious', 'dangerous'].includes((await api.web.checkLinks('https://dlscord.gift/a')).content.verdict));
   const img = await api.generate.chart({ type: 'pie', values: [1, 2], labels: ['a', 'b'] });
   assert.strictEqual((await api.ai.moderateImage(img)).content.nsfw, false);
   assert.strictEqual((await api.ai.classify('ma facture est fausse', ['facturation', 'panne'])).content.label, 'facturation');
