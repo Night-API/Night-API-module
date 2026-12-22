@@ -82,3 +82,6 @@ export type DataFormat = 'json' | 'yaml' | 'csv';
 export type HashAlgorithm = 'md5' | 'sha1' | 'sha256' | 'sha384' | 'sha512';
 export interface GameHistory { name: string | null; trackedSince: string | null; hours: number; samples: number; uptimePercent: number | null; averagePlayers: number | null; peakPlayers: number | null; points: { at: string; online: number; players: number }[] }
 export type SocialPlatform = 'youtube' | 'tiktok' | 'twitch';
+export type NotificationPlatform = SocialPlatform | 'gameserver' | 'freegames';
+/** Une ville, ou des coordonnées */
+export interface PlaceOptions { city?: string; country?: string; lat?: number; lon?: number }

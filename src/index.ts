@@ -1,7 +1,7 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
   Animal, Captcha, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
-  BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, MemeOptions, QuoteCardOptions, RankOptions, SocialPlatform, WelcomeOptions,
+  BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, LookOptions, MemeOptions, NotificationPlatform, PlaceOptions, QuoteCardOptions, RankOptions, SocialPlatform, WelcomeOptions,
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
 
@@ -238,6 +238,28 @@ export class Data {
   countries = (lang = 'fr') => this.c.get<Country[]>('/data/countries', { lang });
   /** Un pays par code ISO (FR ou FRA) */
   country = (code: string, lang = 'fr') => this.c.get<Country>(`/data/countries/${encodeURIComponent(code)}`, { lang });
+
+  weather = (place: PlaceOptions & { days?: number; lang?: 'fr' | 'en' }) => this.c.get('/data/weather', { ...place });
+  time = (place: PlaceOptions & { timezone?: string; lang?: 'fr' | 'en' }) => this.c.get('/data/time', { ...place });
+  cities = (q: string, options: { country?: string; limit?: number } = {}) => this.c.get('/data/cities', { q, ...options });
+  /** Communes d'un code postal français */
+  postalCode = (code: string) => this.c.get(`/data/postal/fr/${encodeURIComponent(code)}`);
+  holidays = (country: string, options: { year?: number; region?: string; lang?: string } = {}) => this.c.get<{ date: string; name: string; substitute: boolean }[]>(`/data/holidays/${encodeURIComponent(country)}`, options);
+  currencies = () => this.c.get<{ base: string; date: string; rates: Record<string, number> }>('/data/currencies');
+  convert = (amount: number, from: string, to: string) => this.c.get<{ rate: number; result: number; date: string }>('/data/currencies/convert', { amount, from, to });
+  freeGames = (options: { platform?: string; limit?: number } = {}) => this.c.get('/data/free-games', options);
+  gameDeals = (options: { title?: string; maxPrice?: number; minDiscount?: number; store?: 'all' | 'steam'; limit?: number } = {}) => this.c.get('/data/game-deals', options);
+}
+
+/* ----------------------------- Web et sécurité ---------------------------- */
+export class Web {
+  constructor(private c: Client) {}
+  /** Arnaques connues et imitations de marques, dans un message ou un lien */
+  checkLinks = (text: string) => this.c.post<{ dangerous: boolean; verdict: 'safe' | 'unknown' | 'suspicious' | 'dangerous'; links: { url: string; domain: string; verdict: string; reasons: string[]; imitates: string | null }[] }>('/web/link-check', { text });
+  linkPreview = (url: string) => this.c.get<{ url: string; title: string | null; description: string | null; image: string | null }>('/web/link-preview', { url });
+  dns = (domain: string) => this.c.get(`/web/dns/${encodeURIComponent(domain)}`);
+  checkEmail = (email: string) => this.c.post<{ valid: boolean; disposable: boolean | null; mx: boolean | null }>('/web/email-check', { email });
+  language = (text: string) => this.c.post<{ language: string | null }>('/web/language', { text });
 }
 
 /* --------------------------- Toutes les images ---------------------------- */
@@ -268,6 +290,13 @@ export class Generate {
   rank = (options: RankOptions) => this.draw('rank', options);
   quote = (options: QuoteCardOptions) => this.draw('quote', options);
   meme = (options: MemeOptions) => this.draw('meme', options);
+  /** Image d'aperçu de lien 1200×630 */
+  og = (options: LookOptions & { title: string; description?: string; site?: string; logo?: ImageInput }) => this.draw('og', options);
+  chart = (options: LookOptions & { type?: 'bar' | 'line' | 'pie'; values: number[]; labels?: string[]; title?: string; unit?: string }) => this.draw('chart', options);
+  leaderboard = (options: LookOptions & { title?: string; entries: { name: string; value: string | number; avatar?: ImageInput }[] }) => this.draw('leaderboard', { ...options, entries: options.entries.map(images) });
+  birthday = (options: LookOptions & { username: string; age?: number; message?: string; avatar?: ImageInput; lang?: 'fr' | 'en' }) => this.draw('birthday', options);
+  countdown = ({ date, ...options }: LookOptions & { title: string; date: Date | string; done?: string; lang?: 'fr' | 'en' }) => this.draw('countdown', { ...options, date: new Date(date).toISOString() });
+  weather = (options: LookOptions & PlaceOptions & { lang?: 'fr' | 'en' }) => this.draw('weather', options);
   avatar = (image: ImageInput, effect: string, size = 512) => this.draw('avatar', { image, effect, size });
   /** Conversion, redimensionnement et rotation d'une image */
   convert = (image: ImageInput, options: ConvertImageOptions = {}) => this.c.binary('POST', '/images/convert', { body: images({ image, ...options }) });
@@ -292,7 +321,7 @@ export class Notifications {
   latest = (platform: SocialPlatform, channel: string) => this.c.get(`/social/${platform}/${encodeURIComponent(channel)}`);
   list = () => this.c.get('/notifications');
   /** Prévient un webhook (Discord ou autre) à chaque nouvelle vidéo YouTube ou TikTok, ou live Twitch */
-  create = (options: { platform?: SocialPlatform; channel: string; webhookUrl: string; message?: string }) => this.c.post('/notifications', { platform: 'youtube', ...options });
+  create = (options: { platform?: NotificationPlatform; channel: string; webhookUrl: string; message?: string }) => this.c.post('/notifications', { platform: 'youtube', ...options });
   test = (id: number) => this.c.post(`/notifications/${assertId(id)}/test`, {});
   delete = (id: number) => this.c.delete(`/notifications/${assertId(id)}`);
 }
@@ -301,9 +330,17 @@ export class Notifications {
 /** IA hébergée par Night-API : comptez plusieurs secondes par réponse (délai par défaut du client : 15 s, voir `timeout`) */
 export class AI {
   constructor(private c: Client) {}
-  chat = (message: string, options: { persona?: string; history?: { role: 'user' | 'assistant'; content: string }[] } = {}) => this.c.post<{ reply: string }>('/ai/chat', { message, ...options });
   moderate = (text: string) => this.c.post<{ flagged: boolean; category: string }>('/ai/moderate', { text });
   translate = (text: string, to: string) => this.c.post<{ to: string; text: string }>('/ai/translate', { text, to });
+  sentiment = (text: string) => this.c.post<{ sentiment: 'positive' | 'neutral' | 'negative' }>('/ai/sentiment', { text });
+  classify = (text: string, labels: string[], context?: string) => this.c.post<{ label: string }>('/ai/classify', { text, labels, context });
+  correct = (text: string) => this.c.post<{ text: string; changed: boolean }>('/ai/correct', { text });
+  keywords = (text: string, max?: number) => this.c.post<{ keywords: string[] }>('/ai/keywords', { text, max });
+  /** Repère une image pour adultes */
+  moderateImage = (image: ImageInput, threshold?: number) => this.c.post<{ nsfw: boolean; score: number }>('/ai/image/moderate', { image: toImageInput(image), threshold });
+  classifyImage = (image: ImageInput, labels: string[]) => this.c.post<{ label: string; labels: { label: string; score: number }[] }>('/ai/image/classify', { image: toImageInput(image), labels });
+  /** Une phrase (texte alternatif) : 5 à 10 s */
+  describeImage = (image: ImageInput, lang?: string) => this.c.post<{ description: string }>('/ai/image/describe', { image: toImageInput(image), lang });
   summarize = (text: string, options: { sentences?: number; lang?: string } = {}) => this.c.post<{ summary: string }>('/ai/summarize', { text, ...options });
 }
 
@@ -326,6 +363,8 @@ export class NightAPI {
   readonly tools: Tools;
   readonly notifications: Notifications;
   readonly ai: AI;
+  /** Liens d'arnaque, aperçu de lien, DNS, e-mails, langue */
+  readonly web: Web;
   /** Client HTTP bas niveau, pour appeler une route pas encore couverte par le module */
   readonly client: Client;
 
@@ -350,6 +389,7 @@ export class NightAPI {
     this.tools = new Tools(this.client);
     this.notifications = new Notifications(this.client);
     this.ai = new AI(this.client);
+    this.web = new Web(this.client);
   }
 
   /**
