@@ -248,6 +248,13 @@ export class Data {
   currencies = () => this.c.get<{ base: string; date: string; rates: Record<string, number> }>('/data/currencies');
   convert = (amount: number, from: string, to: string) => this.c.get<{ rate: number; result: number; date: string }>('/data/currencies/convert', { amount, from, to });
   freeGames = (options: { platform?: string; limit?: number } = {}) => this.c.get('/data/free-games', options);
+  airports = (q: string, options: { country?: string; limit?: number } = {}) => this.c.get('/data/airports', { q, ...options });
+  earthquakes = (options: { period?: 'day' | 'week'; minMagnitude?: number; limit?: number } = {}) => this.c.get('/data/earthquakes', options);
+  product = (barcode: string, lang?: string) => this.c.get(`/data/product/${encodeURIComponent(barcode)}`, { lang });
+  book = (isbn: string) => this.c.get(`/data/book/${encodeURIComponent(isbn)}`);
+  /** Entreprises françaises : nom, SIREN ou SIRET */
+  companies = (q: string, limit?: number) => this.c.get('/data/companies/fr', { q, limit });
+  wikipedia = (title: string, lang?: string) => this.c.get(`/data/wikipedia/${encodeURIComponent(title)}`, { lang });
   gameDeals = (options: { title?: string; maxPrice?: number; minDiscount?: number; store?: 'all' | 'steam'; limit?: number } = {}) => this.c.get('/data/game-deals', options);
 }
 
@@ -256,6 +263,12 @@ export class Web {
   constructor(private c: Client) {}
   /** Arnaques connues et imitations de marques, dans un message ou un lien */
   checkLinks = (text: string) => this.c.post<{ dangerous: boolean; verdict: 'safe' | 'unknown' | 'suspicious' | 'dangerous'; links: { url: string; domain: string; verdict: string; reasons: string[]; imitates: string | null }[] }>('/web/link-check', { text });
+  checkIp = (ip: string) => this.c.get<{ risk: 'low' | 'medium' | 'high' | 'unknown'; blocklists: number | null; tor: boolean | null; vpn: boolean | null; hosting: boolean | null }>(`/web/ip-check/${encodeURIComponent(ip)}`);
+  /** Déjà dans une fuite connue ? Rien n'est enregistré */
+  checkPassword = (password: string) => this.c.post<{ leaked: boolean; count: number }>('/web/password-check', { password });
+  exploitedVulnerabilities = (options: { q?: string; ransomware?: boolean; limit?: number } = {}) => this.c.get('/web/cve', options);
+  cve = (id: string) => this.c.get(`/web/cve/${encodeURIComponent(id)}`);
+  mac = (mac: string) => this.c.get<{ vendor: string | null; random: boolean }>(`/web/mac/${encodeURIComponent(mac)}`);
   linkPreview = (url: string) => this.c.get<{ url: string; title: string | null; description: string | null; image: string | null }>('/web/link-preview', { url });
   dns = (domain: string) => this.c.get(`/web/dns/${encodeURIComponent(domain)}`);
   checkEmail = (email: string) => this.c.post<{ valid: boolean; disposable: boolean | null; mx: boolean | null }>('/web/email-check', { email });
