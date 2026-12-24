@@ -1,7 +1,9 @@
+import type { ImageTypeOf } from './image-types';
+
 export type JokeType = 'global' | 'dev' | 'dark' | 'limit' | 'beauf' | 'blondes';
-export type Animal = 'dog' | 'cat' | 'fox' | 'wolf' | 'giraffe' | 'kangaroo' | 'lion' | 'quokka' | 'lezard' | 'leopard' | 'singes' | 'paon' | 'hamster' | 'koala';
-export type SFWType = 'coffee' | 'food' | 'holo' | 'kanna';
-export type NSFWType = 'anal' | 'ass' | 'boobs' | 'gonewild' | 'hanal' | 'hass' | 'hboobs' | 'hentai' | 'hkitsune' | 'hmidriff' | 'hneko' | 'hthigh' | 'neko' | 'paizuri' | 'pgif' | 'pussy' | 'tentacle' | 'thigh' | 'yaoi';
+export type Animal = ImageTypeOf<'animals'>;
+export type SFWType = ImageTypeOf<'sfw'>;
+export type NSFWType = ImageTypeOf<'nsfw'>;
 
 export interface Joke { id: number; type: JokeType; blague: string; reponse: string; /** présent hors français */ lang?: string }
 export interface Image { id: number; type: string; url: string; author?: string; license?: string; source?: string }

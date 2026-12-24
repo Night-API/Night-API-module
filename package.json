@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "tsc -p .",
+    "update-types": "node scripts/update-types.mjs",
     "test": "npm run build && node --test tests/*.test.js",
     "prepublishOnly": "npm run build"
   },

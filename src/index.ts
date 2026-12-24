@@ -5,13 +5,16 @@ import type {
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
 
+import { IMAGE_TYPES, type ImageCategoryName, type ImageTypeOf } from './image-types';
+
 export * from './types';
+export { IMAGE_TYPES, type ImageCategoryName, type ImageTypeOf };
 export { NightAPIError, type ClientOptions, type NightResponse };
 
 const JOKE_TYPES: JokeType[] = ['global', 'dev', 'dark', 'limit', 'beauf', 'blondes'];
-const ANIMALS: Animal[] = ['dog', 'cat', 'fox', 'wolf', 'giraffe', 'kangaroo', 'lion', 'quokka', 'lezard', 'leopard', 'singes', 'paon', 'hamster', 'koala'];
-const SFW: SFWType[] = ['coffee', 'food', 'holo', 'kanna'];
-const NSFW: NSFWType[] = ['anal', 'ass', 'boobs', 'gonewild', 'hanal', 'hass', 'hboobs', 'hentai', 'hkitsune', 'hmidriff', 'hneko', 'hthigh', 'neko', 'paizuri', 'pgif', 'pussy', 'tentacle', 'thigh', 'yaoi'];
+const ANIMALS: readonly Animal[] = IMAGE_TYPES.animals;
+const SFW: readonly SFWType[] = IMAGE_TYPES.sfw;
+const NSFW: readonly NSFWType[] = IMAGE_TYPES.nsfw;
 
 /* --------------------------------- Blagues -------------------------------- */
 export class Jokes {
@@ -51,6 +54,12 @@ abstract class ImageCategory<T extends string> {
   /** Liste des types disponibles et nombre d'images */
   types() {
     return this.c.get<{ type: string; count: number }[]>(`/images/${this.category}/types`);
+  }
+
+  /** Vérifie en direct sur l'API qu'un type existe et contient au moins une image */
+  async exists(type: string): Promise<boolean> {
+    const { content } = await this.types();
+    return Array.isArray(content) && content.some((t) => t.type === type && t.count > 0);
   }
 
   /** Image aléatoire d'un type, ou précise si `id` est fourni. Accepte tous les types de `types()`, pas seulement les raccourcis */
@@ -280,8 +289,14 @@ export class Images {
   constructor(private c: Client) {}
   /** Catalogue : catégories (animals, dogs, wallpapers, space, art, memes...) et types */
   catalog = () => this.c.get<ImageCatalog[]>('/images');
+  /** Vérifie en direct sur l'API qu'une catégorie (ou un type) existe */
+  async exists(category: string, type?: string): Promise<boolean> {
+    const { content } = await this.catalog();
+    const found = Array.isArray(content) ? content.find((c) => c.category === category) : undefined;
+    return !!found && (type === undefined || found.types.some((t) => t.type === type && t.count > 0));
+  }
   /** Image aléatoire d'une catégorie, d'un type, ou précise avec `id` */
-  get(category: string, type?: string, id?: number) {
+  get<C extends ImageCategoryName>(category: C | (string & {}), type?: ImageTypeOf<C> | (string & {}), id?: number) {
     const n = assertId(id);
     return this.c.get<Image>(`/images/${encodeURIComponent(category)}${type ? `/${encodeURIComponent(type)}` : ''}${type && n !== undefined ? `/${n}` : ''}`);
   }

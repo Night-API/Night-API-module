@@ -85,3 +85,14 @@ test('données, web et IA', opts, async () => {
   assert.strictEqual((await api.ai.moderateImage(img)).content.nsfw, false);
   assert.strictEqual((await api.ai.classify('ma facture est fausse', ['facturation', 'panne'])).content.label, 'facturation');
 });
+
+test('types d’images : liste préremplie et vérification en direct', async (t) => {
+  const { NightAPI, IMAGE_TYPES } = require('../lib/index.js');
+  const assert = require('node:assert/strict');
+  assert.ok(IMAGE_TYPES.animals.includes('capybara') && IMAGE_TYPES.sfw.includes('kitsune') && IMAGE_TYPES.food.includes('pizza'));
+  const reply = (content) => new Response(JSON.stringify({ status: 200, content }), { headers: { 'content-type': 'application/json' } });
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u).endsWith('/types') ? reply([{ type: 'fox', count: 3 }, { type: 'vide', count: 0 }]) : reply([{ category: 'food', types: [{ type: 'pizza', count: 2 }] }])));
+  const api = new NightAPI('cle-de-test');
+  assert.deepEqual([await api.animals.exists('fox'), await api.animals.exists('vide'), await api.animals.exists('licorne')], [true, false, false]);
+  assert.deepEqual([await api.images.exists('food', 'pizza'), await api.images.exists('food', 'x'), await api.images.exists('rien')], [true, false, false]);
+});

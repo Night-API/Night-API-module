@@ -50,6 +50,7 @@ await api.animals.dog();        // image aléatoire
 await api.animals.cat(12);      // image précise
 await api.animals.random();     // n'importe quel animal
 await api.animals.types();      // liste à jour + nombre d'images
+await api.animals.exists('capybara'); // true si le type existe sur l'API en ce moment
 await api.animals.get('capybara'); // n'importe quel type de la liste, même sans raccourci
 
 await api.sfw.coffee();
