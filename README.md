@@ -49,7 +49,8 @@ await api.jokes.byID(44);
 await api.animals.dog();        // image aléatoire
 await api.animals.cat(12);      // image précise
 await api.animals.random();     // n'importe quel animal
-await api.animals.types();      // liste + nombre d'images
+await api.animals.types();      // liste à jour + nombre d'images
+await api.animals.get('capybara'); // n'importe quel type de la liste, même sans raccourci
 
 await api.sfw.coffee();
 await api.nsfw.neko();          // 18+
@@ -82,7 +83,7 @@ await api.fun.categories();                         // ce qui est disponible, pa
 await api.data.countries('fr');                     // tous les pays
 await api.data.country('FR');
 await api.images.catalog();                         // toutes les catégories d'images
-await api.images.get('wallpapers', 'nature');       // nouvelles catégories : dogs, wallpapers, space, art, memes, reactions
+await api.images.get('wallpapers', 'nature');       // dogs, food, nature, places, objects, vehicles, wallpapers, space, art, memes, reactions
 
 await api.verify(); // true si la clé est valide
 ```

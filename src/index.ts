@@ -53,10 +53,10 @@ abstract class ImageCategory<T extends string> {
     return this.c.get<{ type: string; count: number }[]>(`/images/${this.category}/types`);
   }
 
-  /** Image aléatoire d'un type, ou précise si `id` est fourni */
-  get(type: T, id?: number) {
+  /** Image aléatoire d'un type, ou précise si `id` est fourni. Accepte tous les types de `types()`, pas seulement les raccourcis */
+  get(type: T | (string & {}), id?: number) {
     const n = assertId(id);
-    return this.c.get<Image>(`/images/${this.category}/${type}${n === undefined ? '' : `/${n}`}`);
+    return this.c.get<Image>(`/images/${this.category}/${encodeURIComponent(type)}${n === undefined ? '' : `/${n}`}`);
   }
 }
 
