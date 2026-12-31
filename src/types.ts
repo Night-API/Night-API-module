@@ -87,3 +87,12 @@ export type SocialPlatform = 'youtube' | 'tiktok' | 'twitch';
 export type NotificationPlatform = SocialPlatform | 'gameserver' | 'freegames';
 /** Une ville, ou des coordonnées */
 export interface PlaceOptions { city?: string; country?: string; lat?: number; lon?: number }
+
+/** Options des images aléatoires */
+export interface ImageOptions {
+  /** Plusieurs images d'un coup, sans doublon : la réponse devient un tableau */
+  count?: number;
+  orientation?: 'landscape' | 'portrait' | 'square';
+  /** Largeur minimale, en pixels */
+  minWidth?: number;
+}

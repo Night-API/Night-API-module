@@ -1,6 +1,6 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
-  Animal, Captcha, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
+  Animal, Captcha, ImageOptions, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
   BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, LookOptions, MemeOptions, NotificationPlatform, PlaceOptions, QuoteCardOptions, RankOptions, SocialPlatform, WelcomeOptions,
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
@@ -46,9 +46,11 @@ export class Jokes {
 abstract class ImageCategory<T extends string> {
   constructor(protected c: Client, private readonly category: string) {}
 
-  /** Image aléatoire, toutes catégories confondues */
-  random() {
-    return this.c.get<Image>(`/images/${this.category}/random`);
+  /** Image aléatoire, tous types confondus. `count` renvoie un tableau */
+  random(options: ImageOptions & { count: number }): Promise<NightResponse<Image[]>>;
+  random(options?: ImageOptions): Promise<NightResponse<Image>>;
+  random(options: ImageOptions = {}) {
+    return this.c.get<unknown>(`/images/${this.category}/random`, { ...options }) as Promise<NightResponse<never>>;
   }
 
   /** Liste des types disponibles et nombre d'images */
@@ -62,10 +64,17 @@ abstract class ImageCategory<T extends string> {
     return Array.isArray(content) && content.some((t) => t.type === type && t.count > 0);
   }
 
-  /** Image aléatoire d'un type, ou précise si `id` est fourni. Accepte tous les types de `types()`, pas seulement les raccourcis */
-  get(type: T | (string & {}), id?: number) {
-    const n = assertId(id);
-    return this.c.get<Image>(`/images/${this.category}/${encodeURIComponent(type)}${n === undefined ? '' : `/${n}`}`);
+  /**
+   * Image aléatoire d'un type, ou précise si un numéro est fourni. Accepte tous les types de `types()`, pas seulement les raccourcis.
+   * Options à la place du numéro : `{ count: 5, orientation: 'portrait', minWidth: 1080 }` (`count` renvoie un tableau)
+   */
+  get(type: T | (string & {}), options: ImageOptions & { count: number }): Promise<NightResponse<Image[]>>;
+  get(type: T | (string & {}), idOrOptions?: number | ImageOptions): Promise<NightResponse<Image>>;
+  get(type: T | (string & {}), idOrOptions?: number | ImageOptions) {
+    const path = `/images/${this.category}/${encodeURIComponent(type)}`;
+    if (typeof idOrOptions === 'object' && idOrOptions !== null) return this.c.get<unknown>(path, { ...idOrOptions }) as Promise<NightResponse<never>>;
+    const n = assertId(idOrOptions);
+    return this.c.get<unknown>(`${path}${n === undefined ? '' : `/${n}`}`) as Promise<NightResponse<never>>;
   }
 }
 
@@ -210,6 +219,11 @@ export class Fun {
     return this.c.get<PickupLine>('/fun/disquette', { lang: options.lang, spicy: options.spicy });
   }
 
+  /** Disquette précise */
+  disquetteByID = (id: number) => this.c.get<PickupLine>(`/fun/disquette/${assertId(id)}`);
+  /** Texte précis d'une catégorie (truth, dare, wyr, nhie, paranoia, quiz, fact, quote, riddle, word) */
+  byID = <T = Prompt>(category: string, id: number) => this.c.get<T>(`/fun/${encodeURIComponent(category)}/${assertId(id)}`);
+
   private text<T>(category: string, o: TextOptions = {}) {
     return this.c.get<T>(`/fun/${category}`, { lang: o.lang, nsfw: o.nsfw, type: o.type });
   }
@@ -275,6 +289,8 @@ export class Web {
   checkIp = (ip: string) => this.c.get<{ risk: 'low' | 'medium' | 'high' | 'unknown'; blocklists: number | null; tor: boolean | null; vpn: boolean | null; hosting: boolean | null }>(`/web/ip-check/${encodeURIComponent(ip)}`);
   /** Déjà dans une fuite connue ? Rien n'est enregistré */
   checkPassword = (password: string) => this.c.post<{ leaked: boolean; count: number }>('/web/password-check', { password });
+  /** Même contrôle à partir de l'empreinte SHA-1 : le mot de passe ne quitte pas votre serveur */
+  checkPasswordHash = (sha1: string) => this.c.post<{ leaked: boolean; count: number }>('/web/password-check', { sha1 });
   exploitedVulnerabilities = (options: { q?: string; ransomware?: boolean; limit?: number } = {}) => this.c.get('/web/cve', options);
   cve = (id: string) => this.c.get(`/web/cve/${encodeURIComponent(id)}`);
   mac = (mac: string) => this.c.get<{ vendor: string | null; random: boolean }>(`/web/mac/${encodeURIComponent(mac)}`);
@@ -296,10 +312,16 @@ export class Images {
     return !!found && (type === undefined || found.types.some((t) => t.type === type && t.count > 0));
   }
   /** Image aléatoire d'une catégorie, d'un type, ou précise avec `id` */
-  get<C extends ImageCategoryName>(category: C | (string & {}), type?: ImageTypeOf<C> | (string & {}), id?: number) {
-    const n = assertId(id);
-    return this.c.get<Image>(`/images/${encodeURIComponent(category)}${type ? `/${encodeURIComponent(type)}` : ''}${type && n !== undefined ? `/${n}` : ''}`);
+  get<C extends ImageCategoryName>(category: C | (string & {}), type: ImageTypeOf<C> | (string & {}) | undefined, options: ImageOptions & { count: number }): Promise<NightResponse<Image[]>>;
+  get<C extends ImageCategoryName>(category: C | (string & {}), type?: ImageTypeOf<C> | (string & {}), idOrOptions?: number | ImageOptions): Promise<NightResponse<Image>>;
+  get(category: string, type?: string, idOrOptions?: number | ImageOptions) {
+    const path = `/images/${encodeURIComponent(category)}${type ? `/${encodeURIComponent(type)}` : ''}`;
+    if (typeof idOrOptions === 'object' && idOrOptions !== null) return this.c.get<unknown>(path, { ...idOrOptions }) as Promise<NightResponse<never>>;
+    const n = assertId(idOrOptions);
+    return this.c.get<unknown>(`${path}${type && n !== undefined ? `/${n}` : ''}`) as Promise<NightResponse<never>>;
   }
+  /** Types d'une catégorie et nombre d'images */
+  types = (category: string) => this.c.get<{ type: string; count: number }[]>(`/images/${encodeURIComponent(category)}/types`);
 }
 
 /* --------------------------- Création d'images ---------------------------- */
@@ -335,7 +357,7 @@ export class Tools {
   constructor(private c: Client) {}
   uuid = (count = 1) => this.c.get('/tools/uuid', { count });
   password = (options: { length?: number; count?: number; symbols?: boolean; digits?: boolean; uppercase?: boolean } = {}) => this.c.get('/tools/password', options);
-  hash = (text: string, algorithm: HashAlgorithm = 'sha256') => this.c.post('/tools/hash', { text, algorithm });
+  hash = (text: string, algorithm: HashAlgorithm = 'sha256', encoding: 'hex' | 'base64' = 'hex') => this.c.post('/tools/hash', { text, algorithm, encoding });
   base64 = (text: string, action: 'encode' | 'decode' = 'encode') => this.c.post('/tools/base64', { text, action });
   color = (color: string) => this.c.get(`/tools/color/${encodeURIComponent(color.replace(/^#/, ''))}`);
   /** JSON, YAML et CSV, dans tous les sens */

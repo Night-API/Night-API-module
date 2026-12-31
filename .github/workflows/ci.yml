@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [stable, refonte-v2]
+    branches: [stable, dev]
   workflow_call:
 
 jobs:

@@ -1,0 +1,375 @@
+{
+ "GET /test-token": [],
+ "GET /jokes": [
+  "disallow",
+  "lang"
+ ],
+ "GET /jokes/random": [
+  "disallow",
+  "lang"
+ ],
+ "GET /jokes/type/{type}": [
+  "lang"
+ ],
+ "GET /jokes/id/{id}": [],
+ "GET /images": [],
+ "GET /images/animals": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/animals/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/animals/types": [],
+ "GET /images/animals/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/animals/{type}/{id}": [],
+ "GET /images/sfw": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/sfw/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/sfw/types": [],
+ "GET /images/sfw/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/sfw/{type}/{id}": [],
+ "GET /images/nsfw": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/nsfw/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/nsfw/types": [],
+ "GET /images/nsfw/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/nsfw/{type}/{id}": [],
+ "GET /images/memes": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/memes/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/memes/types": [],
+ "GET /images/memes/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/memes/{type}/{id}": [],
+ "GET /images/reactions": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/reactions/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/reactions/types": [],
+ "GET /images/reactions/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/reactions/{type}/{id}": [],
+ "GET /images/{category}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/{category}/random": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/{category}/types": [],
+ "GET /images/{category}/{type}": [
+  "count",
+  "minWidth",
+  "orientation",
+  "redirect"
+ ],
+ "GET /images/{category}/{type}/{id}": [],
+ "GET /images/captcha": [],
+ "POST /images/captcha": [],
+ "GET /images/qrcode": [],
+ "POST /images/qrcode": [],
+ "GET /images/qrcode/reader": [],
+ "POST /images/qrcode/reader": [],
+ "GET /images/ascii": [],
+ "POST /images/ascii": [],
+ "GET /utils/ascii": [
+  "font",
+  "text"
+ ],
+ "GET /utils/ascii/fonts": [],
+ "GET /general/ipinfo/{ip}": [],
+ "GET /game/types": [],
+ "GET /game/{type}/{ip}": [],
+ "GET /game/{type}/{ip}/history": [
+  "hours"
+ ],
+ "GET /game/{type}/{ip}/banner": [
+  "accent",
+  "lang",
+  "pattern",
+  "theme"
+ ],
+ "GET /fun/disquette": [
+  "lang",
+  "spicy"
+ ],
+ "GET /fun/disquette/{id}": [],
+ "POST /fun/tictactoe": [
+  "board",
+  "player"
+ ],
+ "GET /fun/categories": [],
+ "GET /fun/{category}": [
+  "lang",
+  "nsfw",
+  "type"
+ ],
+ "GET /fun/{category}/{id}": [],
+ "GET /data/countries": [
+  "lang"
+ ],
+ "GET /data/countries/{code}": [
+  "lang"
+ ],
+ "GET /generate/styles": [],
+ "GET /generate/welcome": [],
+ "POST /generate/welcome": [],
+ "GET /generate/rank": [],
+ "POST /generate/rank": [],
+ "GET /generate/quote": [],
+ "POST /generate/quote": [],
+ "GET /generate/meme": [],
+ "POST /generate/meme": [],
+ "GET /generate/avatar": [],
+ "POST /generate/avatar": [],
+ "GET /generate/og": [],
+ "POST /generate/og": [],
+ "GET /generate/birthday": [],
+ "POST /generate/birthday": [],
+ "GET /generate/countdown": [],
+ "POST /generate/countdown": [],
+ "GET /generate/chart": [],
+ "POST /generate/chart": [],
+ "GET /generate/weather": [],
+ "POST /generate/weather": [],
+ "GET /images/convert": [],
+ "POST /images/convert": [],
+ "POST /generate/leaderboard": [],
+ "GET /tools/uuid": [
+  "count"
+ ],
+ "GET /tools/password": [
+  "count",
+  "digits",
+  "length",
+  "symbols",
+  "uppercase"
+ ],
+ "POST /tools/hash": [
+  "algorithm",
+  "encoding",
+  "text"
+ ],
+ "POST /tools/base64": [
+  "action",
+  "text"
+ ],
+ "GET /tools/color/{color}": [],
+ "POST /tools/convert": [
+  "data",
+  "from",
+  "separator",
+  "to"
+ ],
+ "GET /social/{platform}/{channel}": [],
+ "GET /notifications": [],
+ "POST /notifications": [
+  "channel",
+  "message",
+  "platform",
+  "webhookUrl"
+ ],
+ "POST /notifications/{id}/test": [],
+ "DELETE /notifications/{id}": [],
+ "POST /ai/moderate": [
+  "text"
+ ],
+ "POST /ai/sentiment": [
+  "text"
+ ],
+ "POST /ai/classify": [
+  "context",
+  "labels",
+  "text"
+ ],
+ "POST /ai/translate": [
+  "text",
+  "to"
+ ],
+ "POST /ai/summarize": [
+  "lang",
+  "sentences",
+  "text"
+ ],
+ "POST /ai/correct": [
+  "text"
+ ],
+ "POST /ai/keywords": [
+  "max",
+  "text"
+ ],
+ "POST /ai/image/moderate": [
+  "image",
+  "threshold"
+ ],
+ "POST /ai/image/classify": [
+  "image",
+  "labels"
+ ],
+ "POST /ai/image/describe": [
+  "image",
+  "lang"
+ ],
+ "GET /data/weather": [
+  "city",
+  "country",
+  "days",
+  "lang",
+  "lat",
+  "lon"
+ ],
+ "GET /data/time": [
+  "city",
+  "country",
+  "lang",
+  "lat",
+  "lon",
+  "timezone"
+ ],
+ "GET /data/cities": [
+  "country",
+  "limit",
+  "q"
+ ],
+ "GET /data/postal/fr/{code}": [],
+ "GET /data/holidays/{country}": [
+  "lang",
+  "region",
+  "year"
+ ],
+ "GET /data/currencies": [],
+ "GET /data/currencies/convert": [
+  "amount",
+  "from",
+  "to"
+ ],
+ "GET /data/free-games": [
+  "limit",
+  "platform"
+ ],
+ "GET /data/game-deals": [
+  "limit",
+  "maxPrice",
+  "minDiscount",
+  "store",
+  "title"
+ ],
+ "GET /web/link-check": [
+  "url"
+ ],
+ "POST /web/link-check": [
+  "text"
+ ],
+ "GET /web/link-preview": [
+  "url"
+ ],
+ "GET /web/dns/{domain}": [],
+ "POST /web/email-check": [
+  "email"
+ ],
+ "POST /web/language": [
+  "text"
+ ],
+ "GET /data/airports": [
+  "country",
+  "limit",
+  "q"
+ ],
+ "GET /data/earthquakes": [
+  "limit",
+  "minMagnitude",
+  "period"
+ ],
+ "GET /data/product/{barcode}": [
+  "lang"
+ ],
+ "GET /data/book/{isbn}": [],
+ "GET /data/companies/fr": [
+  "limit",
+  "q"
+ ],
+ "GET /data/wikipedia/{title}": [
+  "lang"
+ ],
+ "GET /web/ip-check/{ip}": [],
+ "POST /web/password-check": [
+  "password",
+  "sha1"
+ ],
+ "GET /web/mac/{mac}": [],
+ "GET /web/cve": [
+  "limit",
+  "q",
+  "ransomware"
+ ],
+ "GET /web/cve/{id}": []
+}
