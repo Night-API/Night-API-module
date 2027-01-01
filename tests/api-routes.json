@@ -53,26 +53,6 @@
   "redirect"
  ],
  "GET /images/sfw/{type}/{id}": [],
- "GET /images/nsfw": [
-  "count",
-  "minWidth",
-  "orientation",
-  "redirect"
- ],
- "GET /images/nsfw/random": [
-  "count",
-  "minWidth",
-  "orientation",
-  "redirect"
- ],
- "GET /images/nsfw/types": [],
- "GET /images/nsfw/{type}": [
-  "count",
-  "minWidth",
-  "orientation",
-  "redirect"
- ],
- "GET /images/nsfw/{type}/{id}": [],
  "GET /images/memes": [
   "count",
   "minWidth",
@@ -170,7 +150,6 @@
  "GET /fun/categories": [],
  "GET /fun/{category}": [
   "lang",
-  "nsfw",
   "type"
  ],
  "GET /fun/{category}/{id}": [],

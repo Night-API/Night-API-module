@@ -6,7 +6,7 @@ const ROUTES = require('./api-routes.json');
 
 /** Mêmes données par une autre route, déjà couverte */
 const ALIAS = {
-  'GET /jokes': 'GET /jokes/random', 'GET /images/animals': 'GET /images/animals/random', 'GET /images/sfw': 'GET /images/sfw/random', 'GET /images/nsfw': 'GET /images/nsfw/random',
+  'GET /jokes': 'GET /jokes/random', 'GET /images/animals': 'GET /images/animals/random', 'GET /images/sfw': 'GET /images/sfw/random',
   'GET /images/memes': 'GET /images/{category}', 'GET /images/reactions': 'GET /images/{category}', 'GET /images/{category}/random': 'GET /images/{category}', 'GET /web/link-check': 'POST /web/link-check',
 };
 for (const c of ['memes', 'reactions']) for (const s of ['random', 'types', '{type}', '{type}/{id}']) ALIAS[`GET /images/${c}/${s}`] = s === 'random' ? 'GET /images/{category}' : `GET /images/{category}/${s}`;
@@ -17,7 +17,7 @@ const calls = (api) => {
   const img = Buffer.from('image'), place = { city: 'Paris', country: 'FR', lat: 1, lon: 2, lang: 'fr' }, pick = { count: 2, orientation: 'landscape', minWidth: 100 }, text = { lang: 'fr', nsfw: false, type: 'pg' };
   return [
     api.verify(), api.jokes.random({ disallow: 'dark', lang: 'fr' }), api.jokes.byCategory('dev', { lang: 'fr' }), api.jokes.byID(1),
-    ...['animals', 'sfw', 'nsfw'].flatMap((k) => [api[k].random(pick), api[k].types(), api[k].get('cat', pick), api[k].get('cat', 1)]),
+    ...['animals', 'sfw'].flatMap((k) => [api[k].random(pick), api[k].types(), api[k].get('cat', pick), api[k].get('cat', 1)]),
     api.images.catalog(), api.images.get('space', undefined, pick), api.images.types('space'), api.images.get('space', 'nebula', pick), api.images.get('space', 'nebula', 1),
     api.captcha.generate(), api.qrcode.generate({ text: 'a' }), api.qrcode.read(img), api.utils.imageToAscii(img), api.utils.textToAscii('a'), api.utils.asciiFonts(), api.utils.ipinfo('1.1.1.1'),
     api.games.types(), api.games.get('rust', 'a.fr'), api.games.history('rust', 'a.fr', 24), api.games.banner('rust', 'a.fr', { theme: 'night', pattern: 'dots', accent: '#fff', lang: 'fr' }),

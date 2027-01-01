@@ -6,7 +6,6 @@ export const IMAGE_TYPES = {
   food: ['bread', 'burger', 'cheese', 'coffee', 'dessert', 'fruit', 'pasta', 'pizza', 'ramen', 'sushi'],
   memes: ['anime', 'dank', 'dev', 'en', 'fr', 'gaming', 'wholesome'],
   nature: ['aurora', 'autumn', 'beach', 'desert', 'flower', 'forest', 'lake', 'mountain', 'snow', 'storm', 'volcano', 'waterfall'],
-  nsfw: ['anal', 'ass', 'bdsm', 'blowjob', 'bondage', 'boobs', 'cosplay', 'curvy', 'ecchi', 'feet', 'gonewild', 'hanal', 'hass', 'hblowjob', 'hboobs', 'hbunny', 'hcum', 'helf', 'hentai', 'hfeet', 'hkitsune', 'hmaid', 'hmidriff', 'hneko', 'hpussy', 'hthigh', 'lesbian', 'lingerie', 'milf', 'neko', 'paizuri', 'pgif', 'pussy', 'redhead', 'succubus', 'swimsuit', 'tattoo', 'tentacle', 'thigh', 'yaoi', 'yoga', 'yuri'],
   objects: ['books', 'clock', 'guitar', 'retro-tech'],
   places: ['bridge', 'castle', 'city', 'lighthouse', 'new-york', 'paris', 'temple', 'tokyo'],
   reactions: ['hq', 'template'],

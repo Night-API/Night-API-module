@@ -3,7 +3,6 @@ import type { ImageTypeOf } from './image-types';
 export type JokeType = 'global' | 'dev' | 'dark' | 'limit' | 'beauf' | 'blondes';
 export type Animal = ImageTypeOf<'animals'>;
 export type SFWType = ImageTypeOf<'sfw'>;
-export type NSFWType = ImageTypeOf<'nsfw'>;
 
 export interface Joke { id: number; type: JokeType; blague: string; reponse: string; /** présent hors français */ lang?: string }
 export interface Image { id: number; type: string; url: string; author?: string; license?: string; source?: string }
@@ -44,12 +43,10 @@ export type TextCategory = 'truth' | 'dare' | 'wyr' | 'nhie' | 'paranoia' | 'qui
 export interface TextOptions {
   /** Langue souhaitée (fr par défaut) ; l'anglais est servi si la langue n'existe pas */
   lang?: string;
-  /** Inclure le contenu pour adultes (compte avec NSFW activé) */
-  nsfw?: boolean;
   /** Sous-type : pg, pg13, r (action/vérité), catégorie de quiz, short/medium/long (mots)... */
   type?: string;
 }
-interface TextBase { id: number; category: TextCategory; type: string | null; lang: string; nsfw: boolean }
+interface TextBase { id: number; category: TextCategory; type: string | null; lang: string }
 export type Prompt = TextBase & { text: string; rating?: 'pg' | 'pg13' | 'r' };
 export type Quiz = TextBase & { question: string; answer: string; choices: string[]; difficulty: 'easy' | 'medium' | 'hard'; format: 'multiple' | 'true_false' };
 export type Fact = TextBase & { text: string; source?: string };

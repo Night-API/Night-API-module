@@ -1,6 +1,6 @@
 import { assertId, Client, NightAPIError, toImageInput, type ClientOptions, type NightResponse } from './client';
 import type {
-  Animal, Captcha, ImageOptions, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, NSFWType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
+  Animal, Captcha, ImageOptions, Country, Fact, GameServer, Image, ImageCatalog, IpInfo, Joke, JokeType, PickupLine, Prompt, QRCodeOptions, QRCodeRead, Quiz, Quote, Riddle,
   BannerOptions, ConvertImageOptions, DataFormat, GameHistory, HashAlgorithm, ImageInput, LookOptions, MemeOptions, NotificationPlatform, PlaceOptions, QuoteCardOptions, RankOptions, SocialPlatform, WelcomeOptions,
   SerializedBuffer, SFWType, TextCategoryInfo, TextOptions, Word,
 } from './types';
@@ -14,7 +14,6 @@ export { NightAPIError, type ClientOptions, type NightResponse };
 const JOKE_TYPES: JokeType[] = ['global', 'dev', 'dark', 'limit', 'beauf', 'blondes'];
 const ANIMALS: readonly Animal[] = IMAGE_TYPES.animals;
 const SFW: readonly SFWType[] = IMAGE_TYPES.sfw;
-const NSFW: readonly NSFWType[] = IMAGE_TYPES.nsfw;
 
 /* --------------------------------- Blagues -------------------------------- */
 export class Jokes {
@@ -110,36 +109,6 @@ export class SFWImages extends ImageCategory<SFWType> {
   static readonly list = SFW;
 }
 
-export class NSFWImages extends ImageCategory<NSFWType> {
-  constructor(c: Client) {
-    super(c, 'nsfw');
-  }
-  /** Image précise par ID global */
-  byID(id: number) {
-    return this.c.get<Image>(`/images/nsfw/${assertId(id)}`);
-  }
-  anal = (id?: number) => this.get('anal', id);
-  ass = (id?: number) => this.get('ass', id);
-  boobs = (id?: number) => this.get('boobs', id);
-  gonewild = (id?: number) => this.get('gonewild', id);
-  hanal = (id?: number) => this.get('hanal', id);
-  hass = (id?: number) => this.get('hass', id);
-  hboobs = (id?: number) => this.get('hboobs', id);
-  hentai = (id?: number) => this.get('hentai', id);
-  hkitsune = (id?: number) => this.get('hkitsune', id);
-  hmidriff = (id?: number) => this.get('hmidriff', id);
-  hneko = (id?: number) => this.get('hneko', id);
-  hthigh = (id?: number) => this.get('hthigh', id);
-  neko = (id?: number) => this.get('neko', id);
-  paizuri = (id?: number) => this.get('paizuri', id);
-  pgif = (id?: number) => this.get('pgif', id);
-  pussy = (id?: number) => this.get('pussy', id);
-  tentacle = (id?: number) => this.get('tentacle', id);
-  thigh = (id?: number) => this.get('thigh', id);
-  yaoi = (id?: number) => this.get('yaoi', id);
-  static readonly list = NSFW;
-}
-
 /* ------------------------------- Utilitaires ------------------------------ */
 export class QRcode {
   constructor(private c: Client) {}
@@ -225,7 +194,7 @@ export class Fun {
   byID = <T = Prompt>(category: string, id: number) => this.c.get<T>(`/fun/${encodeURIComponent(category)}/${assertId(id)}`);
 
   private text<T>(category: string, o: TextOptions = {}) {
-    return this.c.get<T>(`/fun/${category}`, { lang: o.lang, nsfw: o.nsfw, type: o.type });
+    return this.c.get<T>(`/fun/${category}`, { lang: o.lang, type: o.type });
   }
   /** Action ou vérité : une vérité (type : pg, pg13, r) */
   truth = (o?: TextOptions) => this.text<Prompt>('truth', o);
@@ -399,7 +368,6 @@ export class NightAPI {
   readonly jokes: Jokes;
   readonly animals: Animals;
   readonly sfw: SFWImages;
-  readonly nsfw: NSFWImages;
   readonly games: Games;
   readonly captcha: CaptchaGenerator;
   readonly qrcode: QRcode;
@@ -427,7 +395,6 @@ export class NightAPI {
     this.jokes = new Jokes(this.client);
     this.animals = new Animals(this.client);
     this.sfw = new SFWImages(this.client);
-    this.nsfw = new NSFWImages(this.client);
     this.games = new Games(this.client);
     this.captcha = new CaptchaGenerator(this.client);
     this.qrcode = new QRcode(this.client);

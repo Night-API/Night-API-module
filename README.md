@@ -4,7 +4,7 @@
 
 # Night-API
 
-Module officiel pour [Night-API](https://night-api.com) : blagues, images (animaux, SFW, NSFW), QR codes, captchas,
+Module officiel pour [Night-API](https://night-api.com) : blagues, images (animaux, SFW), QR codes, captchas,
 infos IP, serveurs de jeux, ASCII art, disquettes… Typé (TypeScript), sans dépendance.
 
 📚 Documentation complète (routes HTTP + module au même endroit) : **https://night-api.com/docs**
@@ -56,7 +56,6 @@ await api.fun.byID('truth', 12); // un texte précis
 await api.animals.get('capybara'); // n'importe quel type de la liste, même sans raccourci
 
 await api.sfw.coffee();
-await api.nsfw.neko();          // 18+
 
 const qr = await api.qrcode.generate({ text: 'https://night-api.com', size: 500 });
 fs.writeFileSync('qr.png', Buffer.from(qr.content.data));
@@ -112,7 +111,7 @@ await api.notifications.create({ channel: 'UC_x5XG1OV2P6uZZ5FSM9Ttw', webhookUrl
 - Aucune méthode n'a été supprimée ; `jokes.byType` existe en alias de `byCategory`.
 - La clé n'est plus vérifiée automatiquement dans le constructeur (ça faisait planter le process en cas de clé invalide) : utilisez `await api.verify()`.
 - `axios` n'est plus une dépendance : Node 18 minimum.
-- Nouveautés : `animals.random()`, `animals.types()`, `animals.koala()`, `nsfw.byID()`, `utils.*`, `fun.*`, options `retries` / `throwOnError`, types TypeScript complets.
+- Nouveautés : `animals.random()`, `animals.types()`, `animals.koala()`, `utils.*`, `fun.*`, options `retries` / `throwOnError`, types TypeScript complets.
 
 ## Tests
 
